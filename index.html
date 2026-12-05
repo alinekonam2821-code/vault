@@ -113,13 +113,13 @@ async function bioUnlock(){try{const b=JSON.parse(ls.get('bio'));
 
 function render(){
  if(!ls.get('vault')){app.innerHTML=`<div class="lock"><div class="big">🔐</div><h1>ساخت گاوصندوق</h1><p class="mu">یک رمز اصلی بسازید. همه اطلاعات با آن رمزگذاری می‌شود و اگر آن را فراموش کنید قابل بازیابی نیست.</p><input id="p1" type="password" placeholder="رمز اصلی"><input id="p2" type="password" placeholder="تکرار رمز"><div class="err">${err}</div><button style="width:100%" data-a="setup">ساخت</button>${IMP}</div>`;return;}
- if(!key){app.innerHTML=`<div class="lock"><div class="big">🔒</div><h1>گاوصندوق قفل است</h1><input id="p1" type="password" placeholder="رمز اصلی" data-enter="unlock"><div class="err">${err}</div><div class="row"><button data-a="unlock">باز کردن</button>${ls.get('bio')?'<button class="g" data-a="bioU">👆 اثرانگشت</button>':''}</div>${IMP}</div>`;return;}
+ if(!key){app.innerHTML=`<div class="lock"><div class="big">🔒</div><h1>گاوصندوق قفل است</h1><input id="p1" type="password" placeholder="رمز اصلی" data-enter="unlock"><div class="err">${err}</div><div class="row"><button data-a="unlock">باز کردن</button>${ls.get('bio')?'<button class="g" data-a="bioU">👆 اثرانگشت</button>':''}<button class="g" data-a="exit">🚪 خروج</button></div>${IMP}</div>`;return;}
  if(view==='form')return renderForm();
  if(view==='set')return renderSet();
  if(view==='detail')return renderDetail();
  const SP=['web','sms','card'];const nw=items.filter(i=>!SP.includes(i.cat)).length;
  const list=items.filter(i=>(SP.includes(tab)?i.cat===tab:!SP.includes(i.cat)&&(cat==='all'||i.cat===cat))&&(!q||(i.title+i.user+i.note).toLowerCase().includes(q.toLowerCase())));
- app.innerHTML=`<div class="top"><h1>🔐 گاوصندوق</h1><div class="row" style="flex:none"><button class="g" data-a="set">⚙️</button><button class="g" data-a="lock">قفل</button></div></div>
+ app.innerHTML=`<div class="top"><h1>🔐 گاوصندوق</h1><div class="row" style="flex:none"><button class="g" data-a="set">⚙️</button><button class="g" data-a="lock">قفل</button><button class="g" data-a="exit">🚪 خروج</button></div></div>
  <div class="row" style="margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr"><button class="${tab==='vault'?'':'g'}" data-a="tabV">🔐 رمزها</button><button class="${tab==='card'?'':'g'}" data-a="tabC">💳 کارت‌ها</button><button class="${tab==='web'?'':'g'}" data-a="tabW">🔗 سایت‌ها</button><button class="${tab==='sms'?'':'g'}" data-a="tabS">💬 SMS های مهم</button></div>
  <div class="err" style="color:var(--mu)">${err}</div>
  <input id="s" placeholder="جستجو…" value="${esc(q)}">
@@ -175,6 +175,7 @@ app.addEventListener('click',async e=>{const t=e.target.closest('button,[data-op
  case 'setup':return setup();case 'unlock':return unlock();case 'bioU':return bioUnlock();case 'bioE':return bioEnable();case 'lock':return lock();
  case 'add':cur=null;fd=null;view='form';err='';return render();
  case 'back':fd=null;view='list';cur=null;err='';confirmDel=false;return render();
+case 'exit':return exitApp();
  case 'edit':fd=null;view='form';return render();
  case 'toggle':showSecret=!showSecret;return render();
  case 'del':confirmDel=true;return render();
@@ -193,6 +194,18 @@ app.addEventListener('change',async e=>{const id=e.target.id;
  if(id==='f_cat'){fd=readForm();return render();}
  if(/^ph[12]g?$/.test(id)&&e.target.files[0]){let big=null;try{const f=e.target.files[0];const im=await shrink(f);big=await shrink(f,1600,.85);fd=readForm();fd.ex=Object.assign({},fd.ex,{['p'+id[2]]:im});err='';}catch(x){err='خواندن عکس ممکن نشد';}render();if(big)autoOcr(big);}});
 app.addEventListener('input',e=>{if(e.target.id==='f_user'){const s=document.getElementById('x_bank');if(s&&!s.value){const b=binBank(e.target.value.replace(/\D/g,''));if(b)s.value=b;}}});
+// دکمه برگشت: اول داخل برنامه برمی‌گردد؛ در صفحه اصلی فقط با دو بار فشردن خارج می‌شود
+let exiting=false;
+function keepOpen(){if(!exiting)history.pushState({t:1},'');}
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;transition:opacity .3s;max-width:90%;text-align:center';document.body.appendChild(e);}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;},2200);}
+function exitApp(){exiting=true;key=null;items=[];fd=null;cur=null;err='';q='';showSecret=false;confirmDel=false;app.innerHTML='<div class="lock"><div class="big">👋</div><h1>از برنامه خارج شدید</h1><p class="mu">برای ورود دوباره، این صفحه را دوباره باز کنید.</p></div>';try{window.close();}catch(e){}}
+addEventListener('popstate',()=>{
+ if(exiting)return;
+ if(key&&view!=='list'){view='list';cur=null;fd=null;err='';confirmDel=false;showSecret=false;render();}
+ else toast('برای خروج از برنامه، از دکمه «خروج» استفاده کنید');
+ keepOpen();
+});
+keepOpen();
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
