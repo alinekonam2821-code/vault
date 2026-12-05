@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>گاوصندوق دیجیتال</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f5f7;--card:#fff;--tx:#14171c;--mu:#6b7280;--ac:#2563eb;--acx:#fff;--bd:#e3e6eb;--dg:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b21;--tx:#eceff4;--mu:#9aa3b2;--ac:#4f8cff;--acx:#08101f;--bd:#2a2f38;--dg:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#181b21;--tx:#eceff4;--mu:#9aa3b2;--ac:#4f8cff;--acx:#08101f;--bd:#2a2f38;--dg:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Vazirmatn",system-ui,sans-serif;font-size:16px;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+.item{display:flex;gap:12px;align-items:center;cursor:pointer}
+.ico{font-size:24px;width:42px;height:42px;display:grid;place-items:center;background:var(--bg);border-radius:10px;flex:none}
+.item b{display:block}.item small,.mu{color:var(--mu);font-size:13px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--mu)}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:var(--acx);cursor:pointer}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}button.d{background:var(--dg);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:none;padding:8px 12px;background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:20px;font-size:14px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:18px;width:56px;height:56px;border-radius:50%;font-size:28px;padding:0;box-shadow:0 4px 14px #0004}
+.val{direction:ltr;text-align:left;word-break:break-all;font-family:ui-monospace,Menlo,monospace;background:var(--bg);padding:10px;border-radius:10px;margin:4px 0 8px}
+.bc{background:#fff;border-radius:10px;padding:8px;overflow-x:auto;text-align:center;direction:ltr}
+.lock{text-align:center;padding-top:12vh}.lock .big{font-size:64px}
+.err{color:var(--dg);font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS={pass:['🔑','رمز عبور'],ip:['🌐','آی‌پی و سرور'],code:['🔢','کد و توکن'],card:['💳','کارت بانکی'],note:['📝','یادداشت امن'],other:['📦','سایر'],web:['🔗','آدرس سایت‌ها'],sms:['💬','پیامک مهم']};
+const BANKS=['بانک ملی ایران','بانک سپه','بانک صنعت و معدن','بانک کشاورزی','بانک مسکن','بانک توسعه صادرات ایران','بانک توسعه تعاون','پست بانک ایران','بانک اقتصاد نوین','بانک پارسیان','بانک کارآفرین','بانک سامان','بانک سینا','بانک خاورمیانه','بانک شهر','بانک دی','بانک صادرات ایران','بانک ملت','بانک تجارت','بانک رفاه کارگران','بانک حکمت ایرانیان','بانک گردشگری','بانک ایران زمین','بانک قوامین','بانک انصار','بانک سرمایه','بانک پاسارگاد','بانک آینده','بانک مهر ایران','بانک قرض‌الحسنه رسالت','بانک ایران ونزوئلا','موسسه اعتباری توسعه','موسسه اعتباری نور','موسسه اعتباری ملل','موسسه اعتباری کوثر','سایر'];
+const BINS={'603799':0,'589210':1,'627961':2,'603770':3,'639217':3,'628023':4,'627648':5,'207177':5,'502908':6,'627760':7,'627412':8,'622106':9,'639194':9,'627884':9,'627488':10,'502910':10,'621986':11,'639346':12,'585947':13,'504706':14,'502806':14,'502938':15,'603769':16,'610433':17,'991975':17,'627353':18,'585983':18,'589463':19,'636949':20,'505416':21,'505785':22,'639599':23,'627381':24,'639607':25,'502229':26,'639347':26,'636214':27,'606373':28,'504172':29,'581874':30,'628157':31,'507677':32,'606256':33,'505801':34};
+const binBank=n=>BANKS[BINS[(n||'').slice(0,6)]]||'';
+const enc=new TextEncoder(),dec=new TextDecoder(),app=document.getElementById('app');
+let tab='vault',key=null,items=[],cat='all',q='',view='list',cur=null,timer=null,err='',confirmDel=false,showSecret=false;
+let fd=null;
+const b64=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+async function derive(pw,salt){const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);}
+async function save(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(items)));const v=JSON.parse(ls.get('vault')||'{}');v.iv=b64(iv);v.data=b64(ct);ls.set('vault',JSON.stringify(v));}
+async function load(){const v=JSON.parse(ls.get('vault'));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(v.iv)},key,ub(v.data));items=JSON.parse(dec.decode(pt));}
+function lock(){fd=null;key=null;items=[];view='list';cur=null;cat='all';q='';showSecret=false;render();}
+function bump(){clearTimeout(timer);if(key)timer=setTimeout(lock,(+ls.get('al')||2)*60000);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&key)lock();});
+['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,bump));
+
+
+const C128="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
+function code128(t){if(!t||/[^\x20-\x7e]/.test(t))throw 0;let v=[104],sum=104;[...t].forEach((c,i)=>{const x=c.charCodeAt(0)-32;v.push(x);sum+=x*(i+1);});v.push(sum%103,106);
+ let x=10,r='';v.forEach(n=>{[...C128[n]].forEach((w,i)=>{w=+w;if(i%2===0)r+=`<rect x="${x}" y="0" width="${w}" height="70" fill="#000"/>`;x+=w;});});
+ const W=x+10;return `<svg viewBox="0 0 ${W} 90" width="${W*2}" height="180" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="90" fill="#fff"/>${r}<text x="${W/2}" y="85" font-size="11" text-anchor="middle" font-family="monospace" fill="#000">${esc(t)}</text></svg>`;}
+const IMP='<input id="imp" type="file" accept=".json,application/json" style="display:none"><button class="g" style="width:100%;margin-top:12px" data-a="imp">📂 بازیابی از فایل پشتیبان</button>';
+function shrink(f,mx=900,q=.7){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q));};im.onerror=no;im.src=r.result;};r.onerror=no;r.readAsDataURL(f);});}
+function parseCard(t){t=t.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);const o={};
+ const sh=t.match(/IR\s*\d{2}(?:[\s-]*\d){22}/i);if(sh)o.sheba=sh[0].replace(/[\s-]/g,'').toUpperCase();
+ const u=sh?t.replace(sh[0],' '):t;
+ const cn=u.match(/\d(?:[\s-]?\d){15}/);if(cn)o.num=cn[0].replace(/\D/g,'');
+ const ex=u.match(/\b(\d{2})\s*[\/\-]\s*(\d{2})\b/);if(ex)o.exp=ex[1]+'/'+ex[2];
+ const cv=u.match(/cvv2?\D{0,6}(\d{3,4})/i);if(cv)o.cvv=cv[1];
+ const nm=u.match(/^[ \t]*([A-Z][A-Z.\-]*(?:[ \t]+[A-Z][A-Z.\-]*)+)[ \t]*$/m);if(nm)o.holder=nm[1].trim();
+ return o;}
+function applyCard(r){fd.ex=fd.ex||{};const f=[];
+ if(r.num){fd.user=r.num;f.push('شماره کارت');const b=binBank(r.num);if(b){fd.ex.bank=b;f.push('بانک');}}
+ if(r.holder){fd.ex.holder=r.holder;f.push('نام');}if(r.exp){fd.ex.exp=r.exp;f.push('انقضا');}if(r.cvv){fd.ex.cvv=r.cvv;f.push('CVV2');}if(r.sheba){fd.ex.sheba=r.sheba;f.push('شبا');}
+ return f;}
+let ocrF=null,ocrR=null,ocrBusy=false;
+function ocr(img,say){return new Promise((ok,no)=>{
+ if(!ocrF){ocrF=document.createElement('iframe');ocrF.setAttribute('sandbox','allow-scripts');ocrF.style.display='none';ocrR=new Promise((r,j)=>{ocrF._r=r;ocrF._j=j;});ocrF.src='scan.html';document.body.appendChild(ocrF);
+  addEventListener('message',e=>{if(e.source!==ocrF.contentWindow)return;const d=e.data||{};if(d.ready)ocrF._r();else if(d.err&&!ocrF._busy)ocrF._j(d.err);});}
+ const t=setTimeout(()=>{cleanup();no('timeout')},180000);let h;
+ const cleanup=()=>{clearTimeout(t);removeEventListener('message',h);ocrF._busy=false;};
+ h=e=>{if(e.source!==ocrF.contentWindow)return;const d=e.data||{};if(d.p!==undefined)say('در حال خواندن… '+Math.round((d.v||0)*100)+'٪');if(d.text!==undefined){cleanup();ok(d.text);}if(d.err&&ocrF._busy){cleanup();no(d.err);}};
+ ocrR.then(()=>{ocrF._busy=true;addEventListener('message',h);ocrF.contentWindow.postMessage({img},'*');},e=>{cleanup();ocrF.remove();ocrF=null;no(e);});});}
+async function autoOcr(img){if(ocrBusy)return;ocrBusy=true;const say=t=>{const e=document.getElementById('ocrst');if(e)e.textContent=t;};
+ try{say('در حال آماده‌سازی خواندن عکس… (بار اول چند دقیقه طول می‌کشد)');const t=await ocr(img,say);const r=parseCard(t);if(view==='form'){fd=readForm();const f=applyCard(r);err=f.length?'از عکس خوانده شد: '+f.join('، ')+' — حتماً درستی را چک کنید':'چیزی تشخیص داده نشد؛ عکس واضح‌تر بگیرید یا متن را بچسبانید';}}
+ catch(x){if(view==='form')err='خواندن خودکار انجام نشد (اینترنت لازم است). می‌توانید متن را با Google Lens کپی و بچسبانید.';}
+ ocrBusy=false;if(view==='form')render();}
+function readForm(){const g=id=>{const e=document.getElementById(id);return e?e.value:''};const b=fd||cur||{ex:{}};
+ const base=Object.assign({},b,{cat:g('f_cat')||b.cat,title:g('f_title'),user:g('f_user'),secret:g('f_secret'),note:g('f_note')});
+ if(document.getElementById('x_holder'))base.ex=Object.assign({},b.ex||{},{holder:g('x_holder'),exp:g('x_exp'),cvv:g('x_cvv'),sheba:g('x_sheba'),bank:g('x_bank')});return base;}
+function strength(v){if(!v)return '';let n=0;if(v.length>=12)n++;if(v.length>=16)n++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))n++;if(/\d/.test(v))n++;if(/[^\w]/.test(v))n++;return 'قدرت: '+['ضعیف','ضعیف','متوسط','خوب','قوی','عالی'][n];}
+function gen(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+';const a=crypto.getRandomValues(new Uint32Array(20));return [...a].map(x=>c[x%c.length]).join('');}
+async function setup(){const p=document.getElementById('p1').value,p2=document.getElementById('p2').value;
+ if(p.length<6){err='رمز باید حداقل ۶ کاراکتر باشد';return render();}
+ if(p!==p2){err='رمزها یکسان نیستند';return render();}
+ const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);items=[];
+ ls.set('vault',JSON.stringify({salt:b64(salt)}));await save();err='';bump();render();}
+async function unlock(){const p=document.getElementById('p1').value;const v=JSON.parse(ls.get('vault'));
+ try{key=await derive(p,ub(v.salt));await load();err='';bump();}catch(e){key=null;err='رمز اشتباه است';}render();}
+async function bioEnable(){try{
+ const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Vault'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'vault',displayName:'Vault'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+ const raw=await crypto.subtle.exportKey('raw',key);ls.set('bio',JSON.stringify({id:b64(cred.rawId),k:b64(raw)}));err='اثرانگشت فعال شد ✓';}catch(e){err='فعال‌سازی اثرانگشت در این مرورگر ممکن نیست';}render();}
+async function bioUnlock(){try{const b=JSON.parse(ls.get('bio'));
+ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub(b.id)}],userVerification:'required',timeout:60000}});
+ key=await crypto.subtle.importKey('raw',ub(b.k),'AES-GCM',true,['encrypt','decrypt']);await load();err='';bump();}catch(e){key=null;err='ورود با اثرانگشت انجام نشد';}render();}
+
+function render(){
+ if(!ls.get('vault')){app.innerHTML=`<div class="lock"><div class="big">🔐</div><h1>ساخت گاوصندوق</h1><p class="mu">یک رمز اصلی بسازید. همه اطلاعات با آن رمزگذاری می‌شود و اگر آن را فراموش کنید قابل بازیابی نیست.</p><input id="p1" type="password" placeholder="رمز اصلی"><input id="p2" type="password" placeholder="تکرار رمز"><div class="err">${err}</div><button style="width:100%" data-a="setup">ساخت</button>${IMP}</div>`;return;}
+ if(!key){app.innerHTML=`<div class="lock"><div class="big">🔒</div><h1>گاوصندوق قفل است</h1><input id="p1" type="password" placeholder="رمز اصلی" data-enter="unlock"><div class="err">${err}</div><div class="row"><button data-a="unlock">باز کردن</button>${ls.get('bio')?'<button class="g" data-a="bioU">👆 اثرانگشت</button>':''}</div>${IMP}</div>`;return;}
+ if(view==='form')return renderForm();
+ if(view==='set')return renderSet();
+ if(view==='detail')return renderDetail();
+ const SP=['web','sms','card'];const nw=items.filter(i=>!SP.includes(i.cat)).length;
+ const list=items.filter(i=>(SP.includes(tab)?i.cat===tab:!SP.includes(i.cat)&&(cat==='all'||i.cat===cat))&&(!q||(i.title+i.user+i.note).toLowerCase().includes(q.toLowerCase())));
+ app.innerHTML=`<div class="top"><h1>🔐 گاوصندوق</h1><div class="row" style="flex:none"><button class="g" data-a="set">⚙️</button><button class="g" data-a="lock">قفل</button></div></div>
+ <div class="row" style="margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr"><button class="${tab==='vault'?'':'g'}" data-a="tabV">🔐 رمزها</button><button class="${tab==='card'?'':'g'}" data-a="tabC">💳 کارت‌ها</button><button class="${tab==='web'?'':'g'}" data-a="tabW">🔗 سایت‌ها</button><button class="${tab==='sms'?'':'g'}" data-a="tabS">💬 SMS های مهم</button></div>
+ <div class="err" style="color:var(--mu)">${err}</div>
+ <input id="s" placeholder="جستجو…" value="${esc(q)}">
+ ${tab==='vault'?`<div class="chips"><button class="chip ${cat==='all'?'on':''}" data-cat="all">همه (${nw})</button>${Object.entries(CATS).filter(([k])=>!SP.includes(k)).map(([k,v])=>`<button class="chip ${cat===k?'on':''}" data-cat="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>`:''}
+ ${list.length?list.map(i=>`<div class="card item" data-open="${i.id}"><div class="ico">${CATS[i.cat][0]}</div><div style="flex:1;min-width:0"><b>${esc(i.title)}</b><small ${i.cat==='sms'?'':'dir="ltr"'}>${esc(i.cat==='sms'?((i.user?i.user+' · ':'')+(i.ts?new Date(i.ts).toLocaleDateString('fa-IR')+' · ':'')+(i.note||'').replace(/\s+/g,' ').slice(0,40)):(i.user||CATS[i.cat][1]))}</small></div><button class="g" data-edit="${i.id}" style="flex:none;padding:8px 11px" title="ویرایش">✏️</button></div>`).join(''):'<p class="mu" style="text-align:center;margin-top:40px">موردی نیست. با دکمه + اضافه کنید.</p>'}
+ <button class="fab" data-a="add">+</button>`;
+ const s=document.getElementById('s');if(s)s.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const n=document.getElementById('s');n.focus();n.setSelectionRange(p,p);};}
+function renderForm(){const i=fd||cur||{cat:['web','sms','card'].includes(tab)?tab:'pass',title:'',user:'',secret:'',note:'',ex:{}};const ex=i.ex||{};
+ const ph=(n,t)=>`<label>${t}</label><input id="ph${n}" type="file" accept="image/*" capture="environment" style="display:none"><input id="ph${n}g" type="file" accept="image/*" style="display:none">${ex['p'+n]?`<img src="${ex['p'+n]}" style="width:100%;border-radius:10px;margin:4px 0">`:''}<div class="row" style="margin:4px 0 10px"><button type="button" class="g" data-a="ph${n}">📷 ${ex['p'+n]?'دوباره با دوربین':'عکس با دوربین'}</button><button type="button" class="g" data-a="ph${n}g">🖼️ از گالری</button></div>`;
+ const cardBlock=i.cat==='card'?`<div style="border-top:1px solid var(--bd);margin:6px 0 12px"></div><label>بانک</label><select id="x_bank"><option value="">انتخاب کنید</option>${BANKS.map(b=>`<option ${ex.bank===b?'selected':''}>${b}</option>`).join('')}</select>${ph(1,'عکس روی کارت')}${ph(2,'عکس پشت کارت')}<div class="mu" id="ocrst">با گرفتن عکس، اطلاعات خودکار خوانده می‌شود</div><label>متن کارت را اینجا بچسبانید (از Google Lens کپی کنید)</label><textarea id="f_paste" rows="3" dir="ltr" placeholder="6037 9912 3456 7890  12/05  ALI REZAEI  IR12..."></textarea><button type="button" style="width:100%;margin-bottom:12px" data-a="parse">✨ پر کردن خودکار</button><label>نام دارنده کارت</label><input id="x_holder" dir="ltr" value="${esc(ex.holder)}"><label>تاریخ انقضا</label><input id="x_exp" dir="ltr" placeholder="MM/YY" value="${esc(ex.exp)}"><label>CVV2</label><input id="x_cvv" dir="ltr" inputmode="numeric" value="${esc(ex.cvv)}"><label>شماره شبا</label><input id="x_sheba" dir="ltr" placeholder="IR..." value="${esc(ex.sheba)}">`:'';
+ app.innerHTML=`<div class="top"><h1>${cur?'ویرایش':'مورد جدید'}</h1><button class="g" data-a="back">انصراف</button></div><div class="card">
+ <label>دسته‌بندی</label><select id="f_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${i.cat===k?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select>
+ <label>عنوان</label><input id="f_title" value="${esc(i.title)}">
+ <label>${i.cat==='sms'?'فرستنده (شماره یا نام)':'نام کاربری / آدرس / شماره'}</label><input id="f_user" dir="ltr" value="${esc(i.user)}">
+ ${i.cat==='sms'?`<input id="f_secret" type="hidden" value="${esc(i.secret)}">`:`<label>رمز / آی‌پی / کد (مخفی)</label><input id="f_secret" dir="ltr" value="${esc(i.secret)}"><div class="mu" id="str">${strength(i.secret)}</div><button class="g" type="button" data-a="gen" style="margin:6px 0 10px">🎲 تولید رمز قوی</button>`}
+ ${cardBlock}<label>${i.cat==='sms'?'متن پیامک':'توضیحات'}</label>${i.cat==='sms'?'<button type="button" class="g" style="width:100%;margin:4px 0 8px" data-a="pasteSms">📋 چسباندن از کلیپ‌بورد</button>':''}<textarea id="f_note" rows="${i.cat==='sms'?8:3}">${esc(i.note)}</textarea>
+ <div class="err">${err}</div><button style="width:100%" data-a="saveItem">ذخیره</button></div>`;}
+function renderSet(){app.innerHTML=`<div class="top"><h1>⚙️ تنظیمات</h1><button class="g" data-a="back">بازگشت</button></div>
+<div class="card"><label>قفل خودکار بعد از بی‌کاری</label><select id="al">${[1,2,5,10].map(m=>`<option value="${m}" ${(+ls.get('al')||2)===m?'selected':''}>${m} دقیقه</option>`).join('')}</select><div class="mu">با رفتن به برنامه‌ی دیگر هم فوری قفل می‌شود.</div></div>
+<div class="card"><label>پشتیبان رمزگذاری‌شده</label><p class="mu">فایل فقط با رمز اصلی باز می‌شود. آن را جای امن و آفلاین نگه دارید.</p><button class="g" style="width:100%" data-a="exp">دریافت فایل پشتیبان</button></div>
+<div class="card"><label>تغییر رمز اصلی</label><input id="n1" type="password" placeholder="رمز جدید"><input id="n2" type="password" placeholder="تکرار رمز جدید"><button style="width:100%" data-a="chpw">تغییر</button></div>
+<div class="card"><label>اثرانگشت (آزمایشی)</label><p class="mu">فقط روی صفحه‌ی امن (https) کار می‌کند و امنیتش از رمز اصلی کمتر است.</p><button class="g" style="width:100%" data-a="bioE">فعال‌سازی</button>${ls.get('bio')?'<button class="d" style="width:100%;margin-top:8px" data-a="bioX">غیرفعال‌سازی</button>':''}</div>
+<div class="err" style="color:var(--mu)">${err}</div>`;}
+function renderDetail(){const i=cur;const ex=i.ex||{};
+ const xr=[['holder','نام دارنده کارت'],['exp','تاریخ انقضا'],['cvv','CVV2'],['sheba','شماره شبا']].filter(([k])=>ex[k]).map(([k,l])=>`<div style="height:10px"></div><label>${l}</label><div class="val">${esc(ex[k])}</div><button class="g" data-copy="ex.${k}">کپی</button>`).join('')+['p1','p2'].filter(k=>ex[k]).map(k=>`<div style="height:10px"></div><label>${k==='p1'?'عکس روی کارت':'عکس پشت کارت'}</label><img src="${ex[k]}" style="width:100%;border-radius:10px">`).join('');
+ app.innerHTML=`<div class="top"><h1>${CATS[i.cat][0]} ${esc(i.title)}</h1><button class="g" data-a="back">بازگشت</button></div><div class="card">
+ ${i.user?`<label>${i.cat==='web'?'آدرس سایت':i.cat==='sms'?'فرستنده':'نام کاربری / آدرس'}</label><div class="val">${esc(i.user)}</div><button class="g" data-copy="user">کپی</button>`:''}
+ ${i.secret?`<div style="height:10px"></div><label>مقدار مخفی</label><div class="val">${showSecret?esc(i.secret):'••••••••••'}</div><div class="row"><button class="g" data-a="toggle">${showSecret?'پنهان':'نمایش'}</button><button class="g" data-copy="secret">کپی</button></div>`:''}
+ ${xr}
+ ${i.note?`<div style="height:10px"></div><label>${i.cat==='sms'?'متن پیامک':'توضیحات'}${i.cat==='sms'&&i.ts?' · '+new Date(i.ts).toLocaleDateString('fa-IR'):''}</label><p style="white-space:pre-wrap">${esc(i.note)}</p>${i.cat==='sms'?'<button class="g" data-copy="note">کپی متن</button>':''}`:''}
+ </div>
+ <div class="card" ${i.cat==='sms'?'style="display:none"':''}><label>ساخت بارکد (Code 128 - فقط حروف و اعداد انگلیسی)</label><input id="bt" dir="ltr" placeholder="متن بارکد" value="${esc(i.secret||i.user||'')}"><button data-a="bc" style="width:100%">ساخت بارکد</button><div id="bcbox" style="margin-top:10px"></div></div>
+ <div class="row"><button class="g" data-a="edit">ویرایش</button>${confirmDel?'<button class="d" data-a="del2">مطمئنم، حذف شود</button>':'<button class="d" data-a="del">حذف</button>'}</div>`;}
+
+app.addEventListener('click',async e=>{const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;
+ if(d.cat){cat=d.cat;return render();}
+ if(d.edit){cur=items.find(x=>x.id===d.edit);fd=null;view='form';err='';return render();}
+ if(d.open){cur=items.find(x=>x.id===d.open);view='detail';showSecret=false;confirmDel=false;return render();}
+ if(d.copy){try{await navigator.clipboard.writeText(d.copy.split('.').reduce((a,k)=>a&&a[k],cur));t.textContent='کپی شد ✓ (پاک‌شدن بعد از ۲۰ ثانیه)';setTimeout(()=>navigator.clipboard.writeText(' ').catch(()=>{}),20000);}catch(x){t.textContent='کپی ممکن نیست';}return;}
+ switch(d.a){
+ case 'tabV':tab='vault';return render();case 'tabW':tab='web';return render();case 'tabS':tab='sms';return render();case 'tabC':tab='card';return render();
+ case 'pasteSms':{fd=readForm();try{const t=await navigator.clipboard.readText();fd.note=fd.note?fd.note+'\n\n'+t:t;err='';}catch(x){err='دسترسی به کلیپ‌بورد ممکن نشد؛ متن را دستی بچسبانید';}return render();}
+ case 'set':view='set';err='';return render();
+ case 'ph1':case 'ph2':case 'ph1g':case 'ph2g':return document.getElementById(d.a).click();
+ case 'parse':{const t=(document.getElementById('f_paste')||{}).value||'';fd=readForm();const r=parseCard(t);const f=[];
+  f.push(...applyCard(r));
+  err=f.length?'پر شد: '+f.join('، ')+' — لطفاً درستی را چک کنید':'چیزی پیدا نشد. متن را کامل‌تر بچسبانید';return render();}
+ case 'gen':{const g=gen();f_secret.value=g;str.textContent=strength(g);return;}
+ case 'imp':return document.getElementById('imp').click();
+ case 'bioX':ls.del('bio');err='اثرانگشت غیرفعال شد';return render();
+ case 'exp':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ls.get('vault')],{type:'application/json'}));a.download='vault-backup.json';a.click();return;}
+ case 'chpw':{const a=n1.value;if(a.length<6){err='رمز باید حداقل ۶ کاراکتر باشد';return render();}if(a!==n2.value){err='رمزها یکسان نیستند';return render();}const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(a,salt);ls.set('vault',JSON.stringify({salt:b64(salt)}));await save();ls.del('bio');err='رمز اصلی تغییر کرد ✓';return render();}
+ case 'setup':return setup();case 'unlock':return unlock();case 'bioU':return bioUnlock();case 'bioE':return bioEnable();case 'lock':return lock();
+ case 'add':cur=null;fd=null;view='form';err='';return render();
+ case 'back':fd=null;view='list';cur=null;err='';confirmDel=false;return render();
+ case 'edit':fd=null;view='form';return render();
+ case 'toggle':showSecret=!showSecret;return render();
+ case 'del':confirmDel=true;return render();
+ case 'del2':items=items.filter(x=>x.id!==cur.id);await save();view='list';cur=null;confirmDel=false;return render();
+ case 'saveItem':{const F0=readForm();const title=(F0.title||'').trim()||(F0.cat==='card'&&F0.ex&&F0.ex.bank)||'';if(!title){err='عنوان را وارد کنید';return render();}
+  const F=readForm();const o={id:cur?cur.id:crypto.randomUUID(),cat:F.cat,title,user:F.user.trim(),secret:F.secret,note:F.note,ts:cur&&cur.ts||Date.now()};if(F.cat==='card')o.ex=F.ex;
+  if(cur)items=items.map(x=>x.id===cur.id?o:x);else items.push(o);await save();err='';fd=null;tab=['web','sms','card'].includes(o.cat)?o.cat:'vault';view='list';cur=null;return render();}
+ case 'bc':{const box=document.getElementById('bcbox'),v=document.getElementById('bt').value;
+  try{box.innerHTML='<div class="bc">'+code128(v)+'</div>';}catch(x){box.innerHTML='<div class="err">این متن برای بارکد مناسب نیست (فقط حروف و اعداد انگلیسی).</div>';}return;}
+ }});
+app.addEventListener('change',async e=>{if(e.target.id==='al'){ls.set('al',e.target.value);bump();}
+ if(e.target.id==='imp'&&e.target.files[0]){try{const t=await e.target.files[0].text();const j=JSON.parse(t);if(!j.salt||!j.iv||!j.data)throw 0;ls.set('vault',t);ls.del('bio');err='پشتیبان بازیابی شد. با رمز همان پشتیبان وارد شوید';}catch(x){err='فایل پشتیبان معتبر نیست';}render();}});
+app.addEventListener('input',e=>{if(e.target.id==='f_secret')document.getElementById('str').textContent=strength(e.target.value);});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.enter==='unlock')unlock();});
+app.addEventListener('change',async e=>{const id=e.target.id;
+ if(id==='f_cat'){fd=readForm();return render();}
+ if(/^ph[12]g?$/.test(id)&&e.target.files[0]){let big=null;try{const f=e.target.files[0];const im=await shrink(f);big=await shrink(f,1600,.85);fd=readForm();fd.ex=Object.assign({},fd.ex,{['p'+id[2]]:im});err='';}catch(x){err='خواندن عکس ممکن نشد';}render();if(big)autoOcr(big);}});
+app.addEventListener('input',e=>{if(e.target.id==='f_user'){const s=document.getElementById('x_bank');if(s&&!s.value){const b=binBank(e.target.value.replace(/\D/g,''));if(b)s.value=b;}}});
+// دکمه برگشت: اول داخل برنامه برمی‌گردد؛ در صفحه اصلی فقط با دو بار فشردن خارج می‌شود
+let trapOn=false,tTimer=null;
+function ensureTrap(){if(!trapOn){history.pushState({t:1},'');trapOn=true;}}
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;transition:opacity .3s;max-width:90%;text-align:center';document.body.appendChild(e);}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;},2200);}
+addEventListener('pointerdown',ensureTrap,true);addEventListener('keydown',ensureTrap,true);
+addEventListener('popstate',()=>{trapOn=false;clearTimeout(tTimer);
+ if(key&&view!=='list'){view='list';cur=null;fd=null;err='';confirmDel=false;showSecret=false;ensureTrap();render();return;}
+ toast('برای خروج از برنامه، یک بار دیگر برگشت را بزنید');
+ tTimer=setTimeout(ensureTrap,2200);});
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+</script>
+</body>
+</html>

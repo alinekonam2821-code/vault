@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src data: blob:">
+<title>scan</title></head><body>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+// Runs inside a sandboxed iframe (no access to the vault). It only receives a card photo and returns text.
+const say=m=>parent.postMessage(m,'*');
+addEventListener('message',async e=>{
+  if(e.source!==parent||!e.data||!e.data.img)return;
+  try{
+    const w=await Tesseract.createWorker('eng',1,{cacheMethod:'none',logger:m=>{if(m.progress!==undefined)say({p:m.status,v:m.progress});}});
+    const r=await w.recognize(e.data.img);
+    await w.terminate();
+    say({text:r.data.text});
+  }catch(x){say({err:String(x&&x.message||x)});}
+});
+say(window.Tesseract?{ready:1}:{err:'no-lib'});
+</script></body></html>
