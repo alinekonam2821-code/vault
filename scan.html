@@ -9,7 +9,7 @@ const say=m=>parent.postMessage(m,'*');
 addEventListener('message',async e=>{
   if(e.source!==parent||!e.data||!e.data.img)return;
   try{
-    const w=await Tesseract.createWorker('eng',1,{cacheMethod:'none',logger:m=>{if(m.progress!==undefined)say({p:m.status,v:m.progress});}});
+    const w=await Tesseract.createWorker('eng',1,{cacheMethod:'none',logger:m=>{if(m.status||m.progress!==undefined)say({p:m.status||'',v:m.progress||0});}});
     const r=await w.recognize(e.data.img);
     await w.terminate();
     say({text:r.data.text});
