@@ -1,0 +1,18 @@
+{
+  "name": "safe-vault-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "گاوصندوق من - نسخه اندروید با Capacitor",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "capacitor-native-biometric": "^4.2.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
