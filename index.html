@@ -2,7 +2,11 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F2F5C">
+<link rel="icon" href="icon-512.png">
 <title>گاوصندوق من</title>
 <style>
 :root{--brown:#2B6CB0;--beige:#E6F4EA;--card:#EAF6FD;--line:#A9D4EE;--txt:#13294B;--muted:#4A6A8A;--tile:#C9E6F8}
@@ -49,6 +53,8 @@ header h1{font-size:17px;flex:1;font-weight:700}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .x{position:absolute;top:4px;left:4px;background:rgba(42,30,20,.72);color:#fff;border-radius:50%;width:26px;height:26px;padding:0;font-size:12px;display:grid;place-items:center}
 
+.bar-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
 /* fab */
 .fab{position:fixed;left:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--brown);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(78,51,32,.35);display:grid;place-items:center;padding:0;z-index:10}
 
@@ -75,13 +81,10 @@ header h1{font-size:17px;flex:1;font-weight:700}
 <div id="lock" class="lock">
   <div class="lk-icon">🔒</div>
   <h2 class="lk-title">گاوصندوق قفل است</h2>
-  <input type="password" class="lk-pass" placeholder="رمز اصلی">
   <div class="lk-row">
-    <button class="lk-open" id="unlockBtn">باز کردن</button>
     <button class="lk-btn" id="fpBtn">👆 اثرانگشت</button>
     <button class="lk-btn" id="exitBtn">🚪 خروج</button>
   </div>
-  <button class="lk-btn lk-wide" id="restoreBtn">📂 بازیابی از فایل پشتیبان</button>
   <p id="lockMsg" class="lk-msg"></p>
   <button class="btn-ghost hidden" id="resetBtn">ثبت اثر انگشت جدید</button>
 </div>
@@ -98,13 +101,13 @@ header h1{font-size:17px;flex:1;font-weight:700}
 <button class="fab hidden" id="fab" aria-label="افزودن">+</button>
 <div class="toast" id="toast"></div>
 <input type="file" id="picker" accept="image/*" multiple class="hidden">
+<input type="file" id="filePicker" multiple class="hidden">
 
 <script>
 const $ = s => document.querySelector(s);
 
 /* ---------- settings ---------- */
-const FINGERPRINT_ON = true; // فعلاً غیرفعال؛ برای فعال‌سازی بگذارید true
-const PHOTO_MAX = 50;
+const PHOTO_MAX = 100;
 const CRED = 'vault-cred-id';
 const STORE_KEY = 'vault-data-v2';
 
@@ -180,7 +183,6 @@ const rand = n => crypto.getRandomValues(new Uint8Array(n));
 
 async function unlock() {
   const msg = $('#lockMsg');
-  if (!FINGERPRINT_ON) return openApp();
   const NB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
   if (NB) {
     try {
@@ -297,7 +299,7 @@ function render() {
     back.classList.remove('hidden');
     fab.onclick = () => $('#picker').click();
     v.innerHTML = `<div class="bar"><span>${t.photos.length} از ${PHOTO_MAX} عکس</span>
-      <button class="btn" data-act="pick">افزودن عکس</button></div>` +
+      <div class="bar-btns"><button class="btn" data-act="pick">از گالری</button><button class="btn-ghost" data-act="pickFile">از فایل‌های گوشی</button></div></div>` +
       (t.photos.length
         ? `<div class="grid">${t.photos.map(id => `<div class="thumb" data-pid="${id}">
             <img alt="" data-img="${id}">
@@ -341,6 +343,7 @@ $('#view').addEventListener('click', async e => {
     }
 
     if (a === 'pick') return $('#picker').click();
+    if (a === 'pickFile') return $('#filePicker').click();
 
     if (a === 'delPhoto') {
       const ok = await ask({ title: 'این عکس حذف شود؟', confirmText: 'حذف' });
@@ -387,9 +390,7 @@ $('#view').addEventListener('click', async e => {
   }
 });
 
-$('#picker').addEventListener('change', async e => {
-  const files = [...e.target.files];
-  e.target.value = '';
+async function addFiles(files) {
   const t = tab();
   if (!t || !files.length) return;
   const room = PHOTO_MAX - t.photos.length;
@@ -403,13 +404,27 @@ $('#picker').addEventListener('change', async e => {
   save();
   render();
   if (files.length > room) toast(`فقط ${room} عکس دیگر جا داشت؛ ${take.length} عکس اضافه شد.`);
-});
+}
+$('#picker').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
+$('#filePicker').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
 
-$('#unlockBtn').onclick = unlock;
 $('#fpBtn').onclick = unlock;
 $('#exitBtn').onclick = () => { lock(); toast('از برنامه خارج شدید.'); };
-$('#restoreBtn').onclick = () => toast('بازیابی از فایل پشتیبان به‌زودی اضافه می‌شود.');
-$('#resetBtn').onclick = () => {
+$('#resetBtn').onclick = async () => {
+  const msg = $('#lockMsg');
+  const saved = localStorage.getItem(CRED);
+  if (!saved) return;
+  try {
+    await navigator.credentials.get({ publicKey: {
+      challenge: rand(32),
+      allowCredentials: [{ type: 'public-key', id: unb64(saved) }],
+      userVerification: 'required',
+      timeout: 60000
+    }});
+  } catch (e) {
+    msg.textContent = 'ثبت اثر انگشت جدید فقط با تأیید اثر انگشت فعلی امکان‌پذیر است.';
+    return;
+  }
   localStorage.removeItem(CRED);
   $('#resetBtn').classList.add('hidden');
   unlock();
