@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F2F5C">
+<link rel="icon" href="icon-512.png">
+<title>گاوصندوق من</title>
+<style>
+:root{--brown:#2B6CB0;--beige:#E6F4EA;--card:#EAF6FD;--line:#A9D4EE;--txt:#13294B;--muted:#4A6A8A;--tile:#C9E6F8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--beige);color:var(--txt);min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;padding:10px 16px;font-size:14px}
+.btn{background:var(--brown);color:#fff}
+.btn-ghost{background:transparent;color:var(--brown);border:1px solid var(--line)}
+.btn-danger{background:#fff;color:#9B2C2C;border:1px solid #E8CFCF}
+input[type=text]{font-family:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--txt);min-width:0}
+
+/* lock screen */
+.lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:0 20px;background:#F4F5F7;color:#111827}
+.lk-icon{font-size:72px;text-align:center;line-height:1.2}
+.lk-title{font-size:22px;font-weight:700;text-align:center}
+.lk-pass{width:100%;padding:16px 18px;border-radius:14px;border:1px solid #D9DDE3;background:#fff;font-family:inherit;font-size:16px;color:#111827;margin-top:10px}
+.lk-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.lk-open,.lk-btn{padding:16px 10px;border-radius:14px;font-size:15px;font-weight:600;border:1px solid #D9DDE3;background:#fff;color:#111827}
+.lk-open{background:#2563EB;border-color:#2563EB;color:#fff}
+.lk-wide{width:100%}
+.lk-msg{text-align:center;color:#6B7280;font-size:13px;line-height:1.8;min-height:1em}
+
+/* header */
+header{background:#F1FAF4;border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;flex:1;font-weight:700}
+.wrap{padding:14px;max-width:640px;margin:0 auto;padding-bottom:90px}
+
+/* lists */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;color:var(--muted);font-size:13px}
+.item{background:#1F2F5C;border:1px solid #2F4380;color:#F4F7FF;border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.item .ico{width:44px;height:44px;border-radius:12px;background:#2F4380;display:grid;place-items:center;color:#CFE0FF;font-size:18px;flex-shrink:0}
+.item .meta{flex:1;min-width:0}
+.item .name{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .cnt{color:#AFC4E8;font-size:12px;margin-top:3px}
+.item .more{background:none;color:#AFC4E8;font-size:20px;padding:4px 8px}
+.add-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:8px;margin-top:8px}
+.add-box input{flex:1}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px;line-height:1.9}
+
+/* photos */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--tile);position:relative;cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .x{position:absolute;top:4px;left:4px;background:rgba(42,30,20,.72);color:#fff;border-radius:50%;width:26px;height:26px;padding:0;font-size:12px;display:grid;place-items:center}
+
+.bar-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* fab */
+.fab{position:fixed;left:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--brown);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(78,51,32,.35);display:grid;place-items:center;padding:0;z-index:10}
+
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(42,30,20,.45);display:grid;place-items:center;padding:20px;z-index:30}
+.box{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:360px}
+.box h3{font-size:15px;margin-bottom:14px;line-height:1.7}
+.box input[type=text]{width:100%;margin-bottom:12px}
+.sheet-actions{display:flex;gap:8px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.stack button{width:100%}
+
+/* viewer */
+.viewer{position:fixed;inset:0;background:rgba(20,14,8,.94);display:grid;place-items:center;z-index:40;padding:12px;cursor:zoom-out}
+.viewer img{max-width:100%;max-height:100%;border-radius:12px}
+
+/* toast */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--txt);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="lock" class="lock">
+  <div class="lk-icon">🔒</div>
+  <h2 class="lk-title">گاوصندوق قفل است</h2>
+  <div class="lk-row">
+    <button class="lk-btn" id="fpBtn">👆 اثرانگشت</button>
+    <button class="lk-btn" id="exitBtn">🚪 خروج</button>
+  </div>
+  <p id="lockMsg" class="lk-msg"></p>
+  <button class="btn-ghost hidden" id="resetBtn">ثبت اثر انگشت جدید</button>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <button class="btn-ghost hidden" id="backBtn">بازگشت</button>
+    <h1 id="title">گاوصندوق من</h1>
+    <button class="btn-ghost" id="lockBtn">قفل</button>
+  </header>
+  <div class="wrap" id="view"></div>
+</div>
+
+<button class="fab hidden" id="fab" aria-label="افزودن">+</button>
+<div class="toast" id="toast"></div>
+<input type="file" id="picker" accept="image/*" multiple class="hidden">
+<input type="file" id="filePicker" multiple class="hidden">
+
+<script>
+const $ = s => document.querySelector(s);
+
+/* ---------- settings ---------- */
+const PHOTO_MAX = 100;
+const CRED = 'vault-cred-id';
+const STORE_KEY = 'vault-data-v2';
+
+const DEFAULT_TABS = [
+  'سهام','مدارک ماشین و موتور','مدارک دادگاهی','وای‌فای','اسناد ساره نصری','اسناد مهدی',
+  'آموزش','انتقال شبا','بیمه تکمیلی','تامین اجتماعی','تیمار','رمز X3 و شرکت','حسابها','حقوق',
+  'دکتر حبیب‌الله','دندان','شخصی خودم','فیلم‌های آموزشی و تعمیراتی','کتاب','کد پستی و آدرس',
+  'لوازم','ماکسیم','متفرقه','نتایج آزمایش','نسخه پزشکی','چک و سفته','وام و قسط','مالیات',
+  'ارز دیجیتال','ایمیل‌ها','شبکه‌های اجتماعی','اینترنت‌بانک','رمز دوم پویا','کارت سوخت',
+  'بیمه شخص ثالث','بیمه بدنه','مدارک تحصیلی','رزومه','قبض‌ها','گارانتی کالاها','کلیدهای بازیابی',
+  'متفرقه ۲','مدارک محرمانه','مدارک‌ها','مذهبی','مذهبی ۲','نوبیتکس','سند خانه و ملک',
+  'قرارداد اجاره','گذرنامه','گواهینامه','کارت سلامت'
+];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+let data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+if (!data) {
+  data = { tabs: DEFAULT_TABS.map(name => ({ id: uid(), name, photos: [] })) };
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+let cur = { tab: null };
+const urls = {};
+
+const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(data));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tab = () => data.tabs.find(t => t.id === cur.tab);
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- photo storage (IndexedDB) ---------- */
+const dbP = new Promise((res, rej) => {
+  const r = indexedDB.open('vault', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('photos');
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function store(mode, fn) {
+  const db = await dbP;
+  return new Promise((res, rej) => {
+    const t = db.transaction('photos', mode);
+    const req = fn(t.objectStore('photos'));
+    t.oncomplete = () => res(req ? req.result : undefined);
+    t.onerror = () => rej(t.error);
+  });
+}
+const putPhoto = (id, blob) => store('readwrite', s => s.put(blob, id));
+async function photoUrl(id) {
+  if (!urls[id]) {
+    const blob = await store('readonly', s => s.get(id));
+    if (!blob) return '';
+    urls[id] = URL.createObjectURL(blob);
+  }
+  return urls[id];
+}
+async function removePhotos(ids) {
+  for (const id of ids) {
+    if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+    await store('readwrite', s => s.delete(id));
+  }
+}
+
+/* ---------- fingerprint (WebAuthn) ---------- */
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+
+async function unlock() {
+  const msg = $('#lockMsg');
+  const NB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
+  if (NB) {
+    try {
+      await NB.verifyIdentity({ reason: 'ورود به گاوصندوق', title: 'گاوصندوق من', subtitle: 'اثر انگشت خود را بگذارید', description: '' });
+      return openApp();
+    } catch (e) {
+      msg.textContent = 'تأیید اثر انگشت انجام نشد. دوباره تلاش کنید.';
+      return;
+    }
+  }
+  if (!window.PublicKeyCredential || !navigator.credentials) {
+    msg.textContent = 'این صفحه از اثر انگشت پشتیبانی نمی‌کند. باید با https یا داخل نسخه اندروید باز شود.';
+    return;
+  }
+  try {
+    const saved = localStorage.getItem(CRED);
+    if (!saved) {
+      const c = await navigator.credentials.create({ publicKey: {
+        challenge: rand(32),
+        rp: { name: 'گاوصندوق من' },
+        user: { id: rand(16), name: 'vault', displayName: 'گاوصندوق من' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
+      }});
+      localStorage.setItem(CRED, b64(c.rawId));
+    } else {
+      await navigator.credentials.get({ publicKey: {
+        challenge: rand(32),
+        allowCredentials: [{ type: 'public-key', id: unb64(saved) }],
+        userVerification: 'required',
+        timeout: 60000
+      }});
+    }
+    openApp();
+  } catch (e) {
+    msg.textContent = 'تأیید اثر انگشت انجام نشد. دوباره تلاش کنید، یا اگر همچنان باز نشد، اثر انگشت جدید ثبت کنید.';
+    if (localStorage.getItem(CRED)) $('#resetBtn').classList.remove('hidden');
+  }
+}
+
+function openApp() {
+  $('#lock').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  render();
+}
+
+function lock() {
+  $('#resetBtn').classList.add('hidden');
+  cur = { tab: null };
+  $('#app').classList.add('hidden');
+  $('#fab').classList.add('hidden');
+  $('#lock').classList.remove('hidden');
+  $('#lockMsg').textContent = '';
+}
+
+/* ---------- dialogs ---------- */
+function ask({ title, value = null, confirmText = 'تأیید' }) {
+  return new Promise(res => {
+    const hasInput = value !== null;
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = `<div class="box"><h3>${esc(title)}</h3>${hasInput ? `<input type="text" id="mIn" value="${esc(value)}" maxlength="40">` : ''}
+      <div class="sheet-actions"><button class="btn" id="mOk">${esc(confirmText)}</button><button class="btn-ghost" id="mNo">انصراف</button></div></div>`;
+    document.body.appendChild(m);
+    const done = v => { m.remove(); res(v); };
+    m.querySelector('#mOk').onclick = () => done(hasInput ? m.querySelector('#mIn').value.trim() : true);
+    m.querySelector('#mNo').onclick = () => done(null);
+    m.onclick = e => { if (e.target === m) done(null); };
+    if (hasInput) setTimeout(() => m.querySelector('#mIn').focus(), 50);
+  });
+}
+function choose(title, opts) {
+  return new Promise(res => {
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = `<div class="box"><h3>${esc(title)}</h3><div class="stack">${opts.map((o, i) =>
+      `<button class="${o.danger ? 'btn-danger' : 'btn-ghost'}" data-i="${i}">${esc(o.label)}</button>`).join('')}
+      <button class="btn-ghost" data-i="-1">انصراف</button></div></div>`;
+    document.body.appendChild(m);
+    m.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b && e.target !== m) return;
+      const i = b ? +b.dataset.i : -1;
+      m.remove();
+      res(i < 0 ? null : opts[i].key);
+    };
+  });
+}
+
+/* ---------- render ---------- */
+function itemHtml(id, name, cnt) {
+  return `<div class="item" data-id="${id}"><div class="ico">▭</div>
+    <div class="meta"><div class="name">${esc(name)}</div><div class="cnt">${cnt}</div></div>
+    <button class="more" data-act="more" aria-label="گزینه‌ها">⋮</button></div>`;
+}
+
+function render() {
+  const v = $('#view'), title = $('#title'), back = $('#backBtn'), fab = $('#fab');
+  fab.classList.remove('hidden');
+
+  if (!cur.tab) {
+    title.textContent = 'گاوصندوق من';
+    back.classList.add('hidden');
+    fab.onclick = focusAdd;
+    v.innerHTML = `<div class="bar"><span>${data.tabs.length} تب</span></div>` +
+      (data.tabs.length ? '' : `<div class="empty">هنوز تبی ساخته نشده.<br>با نوشتن نام در کادر پایین، اولین تب را بسازید.</div>`) +
+      data.tabs.map(t => itemHtml(t.id, t.name, `${t.photos.length} از ${PHOTO_MAX} عکس`)).join('') +
+      `<div class="add-box"><input type="text" id="addIn" placeholder="نام تب جدید" maxlength="40">
+        <button class="btn" data-act="addTab">افزودن</button></div>`;
+  } else {
+    const t = tab();
+    title.textContent = t.name;
+    back.classList.remove('hidden');
+    fab.onclick = () => $('#picker').click();
+    v.innerHTML = `<div class="bar"><span>${t.photos.length} از ${PHOTO_MAX} عکس</span>
+      <div class="bar-btns"><button class="btn" data-act="pick">از گالری</button><button class="btn-ghost" data-act="pickFile">از فایل‌های گوشی</button></div></div>` +
+      (t.photos.length
+        ? `<div class="grid">${t.photos.map(id => `<div class="thumb" data-pid="${id}">
+            <img alt="" data-img="${id}">
+            <button class="x" data-act="delPhoto" data-pid="${id}" aria-label="حذف">✕</button></div>`).join('')}</div>`
+        : `<div class="empty">هنوز عکسی اضافه نشده.<br>با دکمه «افزودن عکس» شروع کنید.</div>`);
+    t.photos.forEach(async id => {
+      const u = await photoUrl(id);
+      const im = v.querySelector(`img[data-img="${id}"]`);
+      if (im && u) im.src = u;
+    });
+  }
+}
+
+function focusAdd() {
+  const i = $('#addIn');
+  if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); }
+}
+
+async function openViewer(id) {
+  const u = await photoUrl(id);
+  if (!u) return;
+  const m = document.createElement('div');
+  m.className = 'viewer';
+  m.innerHTML = `<img src="${u}" alt="">`;
+  m.onclick = () => m.remove();
+  document.body.appendChild(m);
+}
+
+/* ---------- events ---------- */
+$('#view').addEventListener('click', async e => {
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+
+    if (a === 'addTab') {
+      const name = $('#addIn').value.trim();
+      if (!name) return toast('نام تب را وارد کنید.');
+      data.tabs.push({ id: uid(), name, photos: [] });
+      save();
+      return render();
+    }
+
+    if (a === 'pick') return $('#picker').click();
+    if (a === 'pickFile') return $('#filePicker').click();
+
+    if (a === 'delPhoto') {
+      const ok = await ask({ title: 'این عکس حذف شود؟', confirmText: 'حذف' });
+      if (!ok) return;
+      const t = tab(), id = act.dataset.pid;
+      t.photos = t.photos.filter(x => x !== id);
+      await removePhotos([id]);
+      save();
+      return render();
+    }
+
+    if (a === 'more') {
+      const item = act.closest('.item');
+      const isTab = !cur.tab;
+      const obj = isTab ? data.tabs.find(x => x.id === item.dataset.id) : null;
+      if (!isTab) return;
+      const c = await choose(obj.name, [
+        { label: 'تغییر نام', key: 'rename' },
+        { label: 'حذف تب', key: 'del', danger: true }
+      ]);
+      if (c === 'rename') {
+        const n = await ask({ title: 'نام جدید', value: obj.name, confirmText: 'ذخیره' });
+        if (n) { obj.name = n; save(); render(); }
+      } else if (c === 'del') {
+        const ok = await ask({ title: `«${obj.name}» و همه عکس‌هایش حذف شود؟`, confirmText: 'حذف' });
+        if (!ok) return;
+        await removePhotos(obj.photos);
+        data.tabs.splice(data.tabs.indexOf(obj), 1);
+        save();
+        render();
+      }
+      return;
+    }
+    return;
+  }
+
+  const thumb = e.target.closest('.thumb');
+  if (thumb) return openViewer(thumb.dataset.pid);
+
+  const item = e.target.closest('.item');
+  if (item && !cur.tab) {
+    cur.tab = item.dataset.id;
+    render();
+  }
+});
+
+async function addFiles(files) {
+  const t = tab();
+  if (!t || !files.length) return;
+  const room = PHOTO_MAX - t.photos.length;
+  if (room <= 0) return toast(`حداکثر ${PHOTO_MAX} عکس در هر تب می‌توانید بگذارید.`);
+  const take = files.slice(0, room);
+  for (const f of take) {
+    const id = uid();
+    await putPhoto(id, f);
+    t.photos.push(id);
+  }
+  save();
+  render();
+  if (files.length > room) toast(`فقط ${room} عکس دیگر جا داشت؛ ${take.length} عکس اضافه شد.`);
+}
+$('#picker').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
+$('#filePicker').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
+
+$('#fpBtn').onclick = unlock;
+$('#exitBtn').onclick = () => { lock(); toast('از برنامه خارج شدید.'); };
+$('#resetBtn').onclick = async () => {
+  const msg = $('#lockMsg');
+  const saved = localStorage.getItem(CRED);
+  if (!saved) return;
+  try {
+    await navigator.credentials.get({ publicKey: {
+      challenge: rand(32),
+      allowCredentials: [{ type: 'public-key', id: unb64(saved) }],
+      userVerification: 'required',
+      timeout: 60000
+    }});
+  } catch (e) {
+    msg.textContent = 'ثبت اثر انگشت جدید فقط با تأیید اثر انگشت فعلی امکان‌پذیر است.';
+    return;
+  }
+  localStorage.removeItem(CRED);
+  $('#resetBtn').classList.add('hidden');
+  unlock();
+};
+$('#lockBtn').onclick = lock;
+$('#backBtn').onclick = () => { cur.tab = null; render(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !$('#app').classList.contains('hidden')) lock();
+});
+</script>
+</body>
+</html>
