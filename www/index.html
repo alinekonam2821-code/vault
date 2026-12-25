@@ -132,6 +132,10 @@ if (!data) {
 let cur = { tab: null };
 const urls = {};
 
+/* وقتی گالری باز است، برنامه قفل نشود و تب انتخاب‌شده نگه داشته شود */
+let picking = false;
+let pendingTab = null;
+
 const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(data));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tab = () => data.tabs.find(t => t.id === cur.tab);
@@ -142,6 +146,12 @@ function toast(msg) {
   t.classList.add('show');
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function openPicker(input) {
+  picking = true;
+  pendingTab = cur.tab;
+  input.click();
 }
 
 /* ---------- photo storage (IndexedDB) ---------- */
@@ -233,6 +243,7 @@ function openApp() {
 function lock() {
   $('#resetBtn').classList.add('hidden');
   cur = { tab: null };
+  picking = false;
   $('#app').classList.add('hidden');
   $('#fab').classList.add('hidden');
   $('#lock').classList.remove('hidden');
@@ -297,7 +308,7 @@ function render() {
     const t = tab();
     title.textContent = t.name;
     back.classList.remove('hidden');
-    fab.onclick = () => $('#picker').click();
+    fab.onclick = () => openPicker($('#picker'));
     v.innerHTML = `<div class="bar"><span>${t.photos.length} از ${PHOTO_MAX} عکس</span>
       <div class="bar-btns"><button class="btn" data-act="pick">از گالری</button><button class="btn-ghost" data-act="pickFile">از فایل‌های گوشی</button></div></div>` +
       (t.photos.length
@@ -342,8 +353,8 @@ $('#view').addEventListener('click', async e => {
       return render();
     }
 
-    if (a === 'pick') return $('#picker').click();
-    if (a === 'pickFile') return $('#filePicker').click();
+    if (a === 'pick') return openPicker($('#picker'));
+    if (a === 'pickFile') return openPicker($('#filePicker'));
 
     if (a === 'delPhoto') {
       const ok = await ask({ title: 'این عکس حذف شود؟', confirmText: 'حذف' });
@@ -390,8 +401,8 @@ $('#view').addEventListener('click', async e => {
   }
 });
 
-async function addFiles(files) {
-  const t = tab();
+async function addFiles(files, tabId) {
+  const t = data.tabs.find(x => x.id === tabId);
   if (!t || !files.length) return;
   const room = PHOTO_MAX - t.photos.length;
   if (room <= 0) return toast(`حداکثر ${PHOTO_MAX} عکس در هر تب می‌توانید بگذارید.`);
@@ -402,11 +413,21 @@ async function addFiles(files) {
     t.photos.push(id);
   }
   save();
-  render();
+  if (cur.tab === tabId) render();
   if (files.length > room) toast(`فقط ${room} عکس دیگر جا داشت؛ ${take.length} عکس اضافه شد.`);
+  else toast(`${take.length} عکس اضافه شد.`);
 }
-$('#picker').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
-$('#filePicker').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
+
+function onPicked(input) {
+  picking = false;
+  const f = [...input.files];
+  input.value = '';
+  addFiles(f, pendingTab);
+}
+$('#picker').addEventListener('change', e => onPicked(e.target));
+$('#filePicker').addEventListener('change', e => onPicked(e.target));
+$('#picker').addEventListener('cancel', () => { picking = false; });
+$('#filePicker').addEventListener('cancel', () => { picking = false; });
 
 $('#fpBtn').onclick = unlock;
 $('#exitBtn').onclick = () => { lock(); toast('از برنامه خارج شدید.'); };
@@ -432,7 +453,7 @@ $('#resetBtn').onclick = async () => {
 $('#lockBtn').onclick = lock;
 $('#backBtn').onclick = () => { cur.tab = null; render(); };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !$('#app').classList.contains('hidden')) lock();
+  if (document.hidden && !picking && !$('#app').classList.contains('hidden')) lock();
 });
 </script>
 </body>
